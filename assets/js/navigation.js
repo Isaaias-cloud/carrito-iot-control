@@ -1,8 +1,9 @@
 export class NavigationController {
-  constructor({ links, views, skipLink } = {}) {
+  constructor({ links, views, skipLink, onViewChange } = {}) {
     this.links = [...(links || [])];
     this.views = [...(views || [])];
     this.skipLink = skipLink;
+    this.onViewChange = onViewChange;
     this.allowedViews = null;
     this.onHashChange = () => this.render(this.currentView());
   }
@@ -47,5 +48,6 @@ export class NavigationController {
       : normalizedView === 'admin' ? 'Administración · Vehículo IoT' : 'Control · Vehículo IoT';
     const activeElement = this.views.find((view) => view.dataset.view === normalizedView);
     if (focus && activeElement) activeElement.focus({ preventScroll: true });
+    this.onViewChange?.(normalizedView);
   }
 }

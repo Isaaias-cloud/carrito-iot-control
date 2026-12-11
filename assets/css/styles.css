@@ -38,7 +38,10 @@ html, body {
   height: 100dvh; /* Adapta a la altura real del puerto de visión móvil */
   max-height: 100dvh;
   overflow: hidden;
-  padding: 0.5rem;
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
   gap: 0.5rem;
 }
 
@@ -342,6 +345,50 @@ html, body {
   border: 1px solid var(--panel-border);
   border-radius: var(--radius-gamepad);
   padding: 0.85rem;
+}
+
+.monitor-twin-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-gamepad);
+  padding: 0.85rem;
+}
+
+.monitor-twin-panel__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.monitor-twin-panel__status {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.monitor-twin-panel__status[data-state="ready"] { color: var(--accent-green); }
+.monitor-twin-panel__status[data-state="error"] { color: #fca5a5; }
+
+.monitor-digital-twin-slot {
+  position: relative;
+  height: clamp(18rem, 50dvh, 34rem);
+  min-height: 18rem;
+  overflow: hidden;
+  border: 1px solid rgba(6, 182, 212, 0.32);
+  border-radius: 0.8rem;
+  background: #020617;
+}
+
+.monitor-twin-panel__note {
+  margin: 0.55rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
 }
 
 .monitor-hero {
@@ -932,6 +979,17 @@ select:focus-visible,
 }
 
 @media (max-width: 767px) and (orientation: portrait) {
+  .gamepad-header,
+  .gamepad-shell,
+  .monitor-shell { min-width: 0; }
+
+  .brand-lockup { min-width: 0; flex: 1 1 auto; }
+  .app-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .status-strip { flex-shrink: 0; }
+  .app-nav { width: 100%; overflow-x: auto; padding-bottom: 0.1rem; }
+  .app-nav__link { flex: 0 0 auto; }
+  .modality-switch { max-width: 100%; overflow-x: auto; white-space: nowrap; }
+
   .gamepad-header { padding: 0.35rem 0.6rem; }
   .modality-switch { margin-left: 0; flex-basis: 100%; justify-content: center; }
   .modality-switch__status { display: none; }
@@ -1006,6 +1064,11 @@ select:focus-visible,
     min-height: 190px;
   }
 
+  .monitor-twin-panel { padding: 0.7rem; }
+  .monitor-twin-panel__heading { flex-direction: column; gap: 0.25rem; }
+  .monitor-twin-panel__status { text-align: left; }
+  .monitor-digital-twin-slot { height: min(56dvh, 28rem); min-height: 15rem; }
+
   .vision-zone { max-height: 210px; }
 
   .gamepad-shell[data-modality="gestos"],
@@ -1065,7 +1128,10 @@ select:focus-visible,
 
 @media (max-height: 520px) and (orientation: landscape) {
   .gamepad-wrapper {
-    padding: 0.3rem;
+    padding-top: max(0.3rem, env(safe-area-inset-top));
+    padding-right: max(0.3rem, env(safe-area-inset-right));
+    padding-bottom: max(0.3rem, env(safe-area-inset-bottom));
+    padding-left: max(0.3rem, env(safe-area-inset-left));
     gap: 0.3rem;
   }
 
@@ -1104,6 +1170,8 @@ select:focus-visible,
   .btn-label { font-size: 0.62rem; }
   .stop-button { padding: 0.32rem; font-size: 0.72rem; }
   .gamepad-footer { padding: 0.2rem 0.6rem; font-size: 0.62rem; }
+
+  .monitor-digital-twin-slot { height: 15rem; min-height: 12rem; }
 }
 
 @media (min-width: 700px) {

@@ -108,6 +108,8 @@ let digitalTwinMountPromise = null;
 
 const digitalTwinSlot = document.getElementById('digital-twin-slot');
 const digitalTwinStatus = document.getElementById('digital-twin-status');
+const monitorDigitalTwinSlot = document.getElementById('monitor-digital-twin-slot');
+const monitorDigitalTwinStatus = document.getElementById('monitor-twin-status');
 const digitalTwinAudioButton = document.getElementById('digital-twin-audio');
 const digitalTwinAudioStatus = document.getElementById('digital-twin-audio-status');
 const visionZone = document.getElementById('vision-zone');
@@ -120,16 +122,22 @@ const voiceZone = document.getElementById('voice-zone');
 const voiceSlot = document.getElementById('voice-slot');
 
 function setDigitalTwinStatus(label, state = 'loading') {
-  if (!digitalTwinStatus) return;
-  digitalTwinStatus.textContent = label;
-  digitalTwinStatus.dataset.state = state;
+  [digitalTwinStatus, monitorDigitalTwinStatus].forEach((element) => {
+    if (!element) return;
+    element.textContent = label;
+    element.dataset.state = state;
+  });
 }
 
-async function mountDigitalTwin() {
-  if (!digitalTwinSlot) return false;
-  if (!digitalTwinMountPromise) {
+function digitalTwinTargetSlot() {
+  return window.location.hash.replace(/^#/, '') === 'monitor' ? monitorDigitalTwinSlot : digitalTwinSlot;
+}
+
+async function mountDigitalTwin(container = digitalTwinTargetSlot()) {
+  if (!container) return false;
+  if (!digitalTwinMountPromise && !digitalTwinModule.mounted) {
     setDigitalTwinStatus('Cargando modelo…');
-    digitalTwinMountPromise = digitalTwinModule.mount(digitalTwinSlot)
+    digitalTwinMountPromise = digitalTwinModule.mount(container)
       .then(() => {
         setDigitalTwinStatus('Visor listo');
         return true;
@@ -140,11 +148,13 @@ async function mountDigitalTwin() {
         return false;
       });
   }
-  return digitalTwinMountPromise;
+  const mounted = digitalTwinModule.mounted ? true : await digitalTwinMountPromise;
+  if (mounted && digitalTwinModule.container !== container) await digitalTwinModule.mount(container);
+  return mounted;
 }
 
 async function activateDigitalTwin() {
-  const mounted = await mountDigitalTwin();
+  const mounted = await mountDigitalTwin(digitalTwinTargetSlot());
   if (!mounted || !selectedVehicleId) {
     if (mounted) setDigitalTwinStatus('Selecciona un vehículo');
     return false;
@@ -242,7 +252,7 @@ async function setControlModality(nextModality) {
   const mounted = next === 'VISION' ? await mountVision() : next === 'MOTION' ? await mountMotion() : await mountVoice();
   if (!mounted) return false;
   try {
-    await target.activate();
+    await target.activate(next === 'MOTION' ? { requestSensors: true } : {});
   } catch (error) {
     ui.toast(error.message || `No se pudo activar ${next}.`, 'error');
     return false;
@@ -978,10 +988,18 @@ async function selectVehicle(vehicleId) {
   vehicleSession.connect();
 }
 
+async function handleViewChange(view) {
+  if (!authSession.isAuthenticated() || !selectedVehicleId) return;
+  if (view === 'monitor' && controlModality !== 'MANUAL') await setControlModality('MANUAL');
+  const mounted = await mountDigitalTwin(view === 'monitor' ? monitorDigitalTwinSlot : digitalTwinSlot);
+  if (mounted && !digitalTwinModule.active) await activateDigitalTwin();
+}
+
 const navigation = new NavigationController({
   links: document.querySelectorAll('[data-view-link]'),
   views: document.querySelectorAll('[data-view]'),
   skipLink: document.querySelector('.skip-link'),
+  onViewChange: (view) => { void handleViewChange(view); },
 });
 const monitoring = new MonitoringController({ api, session: eventBus, vehicleId: 0 });
 const admin = new AdminController({ api });

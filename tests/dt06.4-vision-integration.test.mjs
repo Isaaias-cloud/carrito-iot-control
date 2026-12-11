@@ -92,7 +92,7 @@ test('host expone selector Manual/Gestos, cámara explícita y un único slot de
   assert.match(ui, /element\.hidden = !isManual/);
   assert.match(css, /\.vision-module__stage video \{ transform: scaleX\(-1\); \}/);
   assert.match(css, /grid-template-columns: minmax\(0, 1\.55fr\) minmax\(280px, 1fr\)/);
-  assert.equal(dependencies['iot-digital-twin-lab'], 'git+https://github.com/Isaaias-cloud/Digital-Twin-Lab.git#ac016cbb0bf11d48864a6a6b75040a895bf8a750');
+  assert.equal(dependencies['iot-digital-twin-lab'], 'git+https://github.com/Isaaias-cloud/Digital-Twin-Lab.git#c4a2e395172d46ca1b437356e3aa9de37e34fa7a');
   assert.equal(dependencies['iot-vision-lab'], 'git+https://github.com/Isaaias-cloud/Vision-Lab.git#c89cad53019460b410177ea229f6f90961a8bcf1');
   assert.equal(dependencies['@mediapipe/tasks-vision'], 'file:vendor/mediapipe-tasks-vision-0.10.21.tgz');
 });

@@ -86,7 +86,7 @@ test('Digital Twin detiene ante WSS, logout, vehículo obsoleto y desmontaje', a
   assert.equal(harness.module.mounted, false);
 });
 
-test('host conserva un solo slot del visor, una dependencia Git reproducible y base de Pages', async () => {
+test('host conserva slots separados y una dependencia Git reproducible con base de Pages', async () => {
   const [html, packageJson, viteConfig] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../package.json', import.meta.url), 'utf8'),
@@ -94,7 +94,9 @@ test('host conserva un solo slot del visor, una dependencia Git reproducible y b
   ]);
   const packageData = JSON.parse(packageJson);
   assert.equal((html.match(/id="digital-twin-slot"/g) || []).length, 1);
-  assert.equal(packageData.dependencies['iot-digital-twin-lab'], 'git+https://github.com/Isaaias-cloud/Digital-Twin-Lab.git#ac016cbb0bf11d48864a6a6b75040a895bf8a750');
+  assert.equal((html.match(/id="monitor-digital-twin-slot"/g) || []).length, 1);
+  assert.match(html, /GEMELO DIGITAL · OBSERVADOR/);
+  assert.equal(packageData.dependencies['iot-digital-twin-lab'], 'git+https://github.com/Isaaias-cloud/Digital-Twin-Lab.git#c4a2e395172d46ca1b437356e3aa9de37e34fa7a');
   assert.match(viteConfig, /digitalTwinAssets/);
   assert.match(viteConfig, /carrito-iot-control/);
 });
