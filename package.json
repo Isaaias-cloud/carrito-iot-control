@@ -21,7 +21,7 @@
     "@popperjs/core": "file:vendor/popperjs-core-2.11.8.tgz",
     "bootstrap": "file:vendor/bootstrap-5.3.9.tgz",
     "iot-digital-twin-lab": "git+https://github.com/Isaaias-cloud/Digital-Twin-Lab.git#c4a2e395172d46ca1b437356e3aa9de37e34fa7a",
-    "iot-motion-lab": "git+https://github.com/Isaaias-cloud/Motion-Lab.git#9a8f6c19e48de2b263df3f88a040a922e33d01a9",
+    "iot-motion-lab": "git+https://github.com/Isaaias-cloud/Motion-Lab.git#20b41d37c621848635fe949bb4b627e2d3a6c520",
     "iot-vision-lab": "git+https://github.com/Isaaias-cloud/Vision-Lab.git#c89cad53019460b410177ea229f6f90961a8bcf1",
     "iot-voice-lab": "git+https://github.com/Isaaias-cloud/IoT_Voice_Lab.git#d702ce821c5cbdbffebe6efb1d80f7710a084a59",
     "three": "file:vendor/three-0.180.0.tgz"
