@@ -67,7 +67,7 @@ Además:
 
 URL pública: <https://isaaias-cloud.github.io/carrito-iot-control/>.
 
-La verificación final de workflows y recursos estáticos se completa después del push del commit del host. No se publica el MP3 privado; los modelos 3D y WASM permanecen incluidos y verificados por `verify:dist`.
+El workflow `Deploy integrated Control Carrito IoT` y el deployment de Pages del commit `191cd51` terminaron en `success`; la URL pública y los recursos estáticos fueron comprobados después del push. No se publica el MP3 privado; los modelos 3D y WASM permanecen incluidos y verificados por `verify:dist`.
 
 ## Última prueba Android
 
