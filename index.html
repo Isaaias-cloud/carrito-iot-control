@@ -244,13 +244,16 @@
           <span class="joystick-readout" id="right-direction-readout" aria-live="polite">Neutral</span>
         </section>
 
-        <section class="digital-twin-zone" aria-labelledby="digital-twin-title">
+        <section class="digital-twin-zone" data-digital-twin-panel aria-labelledby="digital-twin-title">
           <div class="digital-twin-zone__heading">
             <div>
               <p class="eyebrow mb-1">GEMELO DIGITAL · OBSERVADOR</p>
               <h2 class="digital-twin-zone__title" id="digital-twin-title">Excavadora virtual</h2>
             </div>
-            <span class="digital-twin-zone__status" id="digital-twin-status" role="status" aria-live="polite">Preparando visor…</span>
+            <div class="digital-twin-zone__heading-actions">
+              <span class="digital-twin-zone__status" id="digital-twin-status" role="status" aria-live="polite">Preparando visor…</span>
+              <button class="btn btn-sm btn-outline-info digital-twin-toggle" data-digital-twin-toggle type="button" aria-pressed="true" aria-controls="digital-twin-slot">Ocultar gemelo</button>
+            </div>
           </div>
           <div class="digital-twin-slot" id="digital-twin-slot" aria-label="Visor 3D de la excavadora"></div>
           <div class="digital-twin-zone__footer">
@@ -282,13 +285,16 @@
           </div>
         </section>
 
-        <section class="monitor-twin-panel" aria-labelledby="monitor-twin-heading">
+        <section class="monitor-twin-panel" data-digital-twin-panel aria-labelledby="monitor-twin-heading">
           <div class="monitor-twin-panel__heading">
             <div>
               <p class="eyebrow mb-1">GEMELO DIGITAL · OBSERVADOR</p>
               <h2 id="monitor-twin-heading" class="section-heading">Excavadora virtual sincronizada</h2>
             </div>
-            <span id="monitor-twin-status" class="monitor-twin-panel__status" role="status" aria-live="polite">Preparando visor…</span>
+            <div class="monitor-twin-panel__heading-actions">
+              <span id="monitor-twin-status" class="monitor-twin-panel__status" role="status" aria-live="polite">Preparando visor…</span>
+              <button class="btn btn-sm btn-outline-info digital-twin-toggle" data-digital-twin-toggle type="button" aria-pressed="true" aria-controls="monitor-digital-twin-slot">Ocultar gemelo</button>
+            </div>
           </div>
           <div class="monitor-digital-twin-slot" id="monitor-digital-twin-slot" aria-label="Visor 3D pasivo de la excavadora en monitoreo"></div>
           <p class="monitor-twin-panel__note">Reproducción pasiva de eventos WSS; este panel no publica comandos ni representa mediciones físicas.</p>

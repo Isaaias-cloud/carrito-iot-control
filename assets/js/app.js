@@ -22,6 +22,7 @@ import { EventBus } from './event-bus.js';
 import { ModalityManager } from './modality-manager.js';
 import { SessionContext } from './session-context.js';
 import { createDigitalTwinModule } from 'iot-digital-twin-lab';
+import { createDigitalTwinVisibility } from './digital-twin-visibility.js';
 import { createVisionModule } from 'iot-vision-lab';
 import { createVoiceModule } from 'iot-voice-lab';
 import { createMotionModule } from 'iot-motion-lab';
@@ -112,6 +113,18 @@ const monitorDigitalTwinSlot = document.getElementById('monitor-digital-twin-slo
 const monitorDigitalTwinStatus = document.getElementById('monitor-twin-status');
 const digitalTwinAudioButton = document.getElementById('digital-twin-audio');
 const digitalTwinAudioStatus = document.getElementById('digital-twin-audio-status');
+const digitalTwinVisibility = createDigitalTwinVisibility({
+  panels: document.querySelectorAll('[data-digital-twin-panel]'),
+  buttons: document.querySelectorAll('[data-digital-twin-toggle]'),
+  roots: [document.getElementById('main-content'), document.getElementById('monitor-view')],
+  onVisibleChange: (visible) => {
+    if (!visible || !digitalTwinModule.mounted) return;
+    window.requestAnimationFrame?.(() => digitalTwinModule.resize?.());
+  },
+});
+document.querySelectorAll('[data-digital-twin-toggle]').forEach((button) => {
+  button.addEventListener('click', () => digitalTwinVisibility.toggle());
+});
 const visionZone = document.getElementById('vision-zone');
 const visionSlot = document.getElementById('vision-slot');
 const visionStartButton = document.getElementById('vision-start-camera');

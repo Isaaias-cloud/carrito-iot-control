@@ -206,6 +206,22 @@ html, body {
   padding: 0.55rem 0.65rem;
 }
 
+.digital-twin-zone__heading-actions,
+.monitor-twin-panel__heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.digital-twin-toggle {
+  min-height: 2.25rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 0.68rem;
+}
+
 .digital-twin-zone__title {
   margin: 0;
   color: var(--text-main);
@@ -252,6 +268,57 @@ html, body {
   font-size: 0.68rem;
 }
 .digital-twin-audio-state { color: var(--accent-cyan) !important; white-space: nowrap; }
+
+[data-digital-twin-panel].is-hidden .digital-twin-slot,
+[data-digital-twin-panel].is-hidden .digital-twin-zone__footer,
+[data-digital-twin-panel].is-hidden .monitor-digital-twin-slot,
+[data-digital-twin-panel].is-hidden .monitor-twin-panel__note {
+  display: none;
+}
+
+.digital-twin-zone.is-hidden,
+.monitor-twin-panel.is-hidden {
+  align-self: start;
+  height: auto;
+  min-height: 0;
+}
+
+.digital-twin-zone.is-hidden .digital-twin-zone__heading,
+.monitor-twin-panel.is-hidden .monitor-twin-panel__heading {
+  margin-bottom: 0;
+}
+
+.gamepad-shell[data-twin-visible="false"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.gamepad-shell[data-twin-visible="false"] .digital-twin-zone {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.gamepad-shell[data-twin-visible="false"][data-modality="gestos"],
+.gamepad-shell[data-twin-visible="false"][data-modality="motion"],
+.gamepad-shell[data-twin-visible="false"][data-modality="voz"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow-y: auto;
+}
+
+.gamepad-shell[data-twin-visible="false"][data-modality="gestos"] .center-zone,
+.gamepad-shell[data-twin-visible="false"][data-modality="motion"] .center-zone,
+.gamepad-shell[data-twin-visible="false"][data-modality="voz"] .center-zone {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.gamepad-shell[data-twin-visible="false"][data-modality="gestos"] .digital-twin-zone,
+.gamepad-shell[data-twin-visible="false"][data-modality="motion"] .digital-twin-zone,
+.gamepad-shell[data-twin-visible="false"][data-modality="voz"] .digital-twin-zone {
+  grid-column: 1;
+  grid-row: 2;
+}
 
 .vision-zone {
   width: 100%;
@@ -1191,6 +1258,35 @@ select:focus-visible,
     flex-direction: column;
     justify-content: center;
   }
+}
+
+/* DT08: evita recortes en teléfonos pequeños y conserva controles táctiles. */
+@media (max-width: 767px) {
+  html, body, .gamepad-wrapper, .app-view { min-width: 0; max-width: 100%; }
+  .gamepad-header { min-width: 0; }
+  .brand-lockup, .status-strip, .app-nav, .modality-switch { min-width: 0; }
+  .status-strip { flex-wrap: wrap; justify-content: flex-end; }
+  .digital-twin-zone__heading,
+  .monitor-twin-panel__heading { align-items: flex-start; }
+  .digital-twin-zone__heading-actions,
+  .monitor-twin-panel__heading-actions { flex-wrap: wrap; }
+  .digital-twin-toggle { min-height: 2.5rem; }
+  .gamepad-shell[data-twin-visible="false"] {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .gamepad-shell[data-twin-visible="false"] .digital-twin-zone {
+    min-height: 0;
+  }
+  .monitor-twin-panel.is-hidden { padding-block: 0.55rem; }
+}
+
+@media (max-width: 420px) {
+  .digital-twin-zone__heading,
+  .digital-twin-zone__heading-actions,
+  .monitor-twin-panel__heading,
+  .monitor-twin-panel__heading-actions { gap: 0.3rem; }
+  .digital-twin-zone__title { font-size: 0.78rem; }
+  .digital-twin-toggle { padding-inline: 0.45rem; font-size: 0.62rem; }
 }
 
 /* Sesión y administración: conserva la identidad oscura de las consolas y
