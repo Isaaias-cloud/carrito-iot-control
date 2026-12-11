@@ -1,9 +1,10 @@
-const isLocalHost = typeof globalThis.location !== 'undefined'
-  && ['localhost', '127.0.0.1'].includes(globalThis.location.hostname);
 const forcedEnvironment = typeof globalThis.location !== 'undefined'
   ? new URLSearchParams(globalThis.location.search).get('env')
   : null;
-const isLocal = forcedEnvironment === 'local' || (forcedEnvironment !== 'production' && isLocalHost);
+// Producción es el valor seguro por defecto, incluso al servir el frontend
+// desde localhost. El backend local solo se selecciona explícitamente con
+// `?env=local`.
+const isLocal = forcedEnvironment === 'local';
 
 const ENVIRONMENTS = Object.freeze({
   local: Object.freeze({

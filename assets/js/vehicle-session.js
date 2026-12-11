@@ -6,7 +6,7 @@ export class VehicleSession {
       url,
       onAuthFailure,
       onStateChange: (state) => this.stateListeners.forEach((listener) => listener(state)),
-      onMessage: (message) => this.messageListeners.forEach((listener) => listener(message)),
+      onMessage: (message, metadata) => this.messageListeners.forEach((listener) => listener(message, metadata)),
       onError: (error) => this.errorListeners.forEach((listener) => listener(error)),
     });
     this.stateListeners = new Set();

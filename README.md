@@ -131,7 +131,7 @@ front-end/
 | --- | --- |
 | `index.html` | Shell semántico, vistas `CONTROL`/`MONITOREO`/`ADMINISTRACIÓN`, login, favicon, Bootstrap y módulo principal. |
 | `styles.css` | Tema visual, estados activos, toasts, layout responsive, autenticación, tablas y adaptación a `100dvh`. |
-| `config.js` | Detección local/producción, URLs, vehículo, zona horaria, timeouts e intervalos. `?env=local` fuerza el backend local. |
+| `config.js` | Selección explícita local/producción, URLs, vehículo, zona horaria, timeouts e intervalos. Producción es el valor predeterminado; `?env=local` fuerza el backend local. |
 | `app.js` | Orquestación autenticada de CONTROL, joysticks, DEMO, monitoreo, WSS y administración. |
 | `auth-session.js` | Tokens de sesión en `sessionStorage`, login, refresh, perfil y logout. |
 | `auth-ui.js` | Modal de login, identidad visible, rol, logout y acceso invitado preparado. |
@@ -153,7 +153,10 @@ front-end/
 
 ## Configuración real
 
-`assets/js/config.js` detecta `localhost`/`127.0.0.1` y usa local automáticamente. En GitHub Pages usa producción. También puede forzarse local con `?env=local` o producción con `?env=production`:
+`assets/js/config.js` usa producción por defecto, incluso cuando el frontend se
+sirve desde `localhost`/`127.0.0.1`. Esto permite validar el frontend localmente
+contra `https://api-iot-26.duckdns.org`. El backend local solo se selecciona de
+forma explícita con `?env=local`; `?env=production` también fuerza producción:
 
 ```js
 local: {
@@ -284,7 +287,8 @@ Los módulos ES no deben abrirse con `file://`. Desde la carpeta `front-end`:
 python -m http.server 5500
 ```
 
-Con el backend de Etapa 6 ejecutándose en otra terminal (`python-apis`):
+Si también quieres probar un backend local, ejecútalo en otra terminal
+(`python-apis`):
 
 ```powershell
 cd ..\python-apis
@@ -296,10 +300,18 @@ uvicorn app.main:app --reload --port 8000
 En una segunda terminal, dentro de `front-end`, abre:
 
 ```text
-http://localhost:5500/?env=local#control
-http://localhost:5500/?env=local#monitor
-http://localhost:5500/?env=local#admin
+http://localhost:5500/#control
+http://localhost:5500/#monitor
+http://localhost:5500/#admin
 ```
+
+Para probar un backend local explícitamente:
+
+```text
+http://localhost:5500/?env=local#control
+```
+
+Sin `?env=local`, esas mismas páginas usan la API/WSS de producción.
 
 Inicia sesión con el `ADMIN` creado mediante `python -m app.scripts.create_admin` y prueba con un `USUARIO` propietario. Verifica selector vacío, cambio entre unidades, soporte de 30 minutos, revocación, creación de demo, límites de 100 pasos/300000 ms, aislamiento entre usuarios y ejecución con `DETENER`. También puede probar producción en `https://isaaias-cloud.github.io/carrito-iot-control/`.
 
@@ -347,6 +359,25 @@ Pruebas funcionales recomendadas:
 4. Usa una URL HTTPS de Pages; el frontend utiliza HTTPS para REST y WSS para evitar mixed content.
 5. Confirma que el backend permite el origen exacto de Pages mediante CORS.
 6. Ejecuta una prueba WSS independiente con Postman, Thunder Client o una extensión WebSocket.
+
+## DT04.2 — Control manual sin ESP físico
+
+El control manual requiere sesión autorizada, catálogo disponible y WSS activo,
+pero no requiere que el ESP8266 esté conectado. El frontend conserva
+`POST /vehiculos/{id_vehiculo}/comando` y envía `conectado: false` cuando la
+presencia física está desconectada. Una respuesta `entregado:false` significa
+publicación sin entrega física; no se muestra como ejecución física exitosa.
+
+Pruebas locales:
+
+```powershell
+node --test tests/dt04.2-control.test.mjs
+node --test tests/dt04.3-config.test.mjs
+Get-ChildItem assets/js -Filter *.js | ForEach-Object { node --check $_.FullName }
+```
+
+El informe completo está en
+[`docs/dt04.2-control-sin-esp.md`](docs/dt04.2-control-sin-esp.md).
 
 ## Limitaciones y seguridad
 

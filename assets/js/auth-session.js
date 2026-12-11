@@ -15,6 +15,8 @@ export class AuthSession extends EventTarget {
     this.storage = storage;
     this.tokens = null;
     this.profile = null;
+    this.refreshPromise = null;
+    this.generation = 0;
   }
 
   restore() {
@@ -82,6 +84,8 @@ export class AuthSession extends EventTarget {
   }
 
   clear({ silent = false } = {}) {
+    this.generation += 1;
+    this.refreshPromise = null;
     this.tokens = null;
     this.profile = null;
     this.storage?.removeItem(APP_CONFIG.sessionStorageKey);
@@ -102,16 +106,27 @@ export class AuthSession extends EventTarget {
   }
 
   async refresh(api) {
+    if (this.refreshPromise) return this.refreshPromise;
     const refreshToken = this.getRefreshToken();
     if (!refreshToken) throw new Error('No existe refresh token.');
-    const tokens = await api.request(ENDPOINTS.refresh(), {
-      method: 'POST',
-      body: { refresh_token: refreshToken },
-      auth: false,
-      retryAuth: false,
-    });
-    this.setTokens(tokens);
-    return tokens;
+    const generationAtStart = this.generation;
+    const request = (async () => {
+      const tokens = await api.request(ENDPOINTS.refresh(), {
+        method: 'POST',
+        body: { refresh_token: refreshToken },
+        auth: false,
+        retryAuth: false,
+      });
+      if (generationAtStart !== this.generation) throw new Error('La sesión cambió durante la renovación.');
+      this.setTokens(tokens);
+      return tokens;
+    })();
+    this.refreshPromise = request;
+    try {
+      return await request;
+    } finally {
+      if (this.refreshPromise === request) this.refreshPromise = null;
+    }
   }
 
   async logout(api) {

@@ -1,0 +1,29 @@
+{
+  "name": "carrito-iot-control-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite --host localhost --port 5500 --strictPort",
+    "test": "node --test",
+    "build": "vite build",
+    "preview": "vite preview --host localhost --port 4173 --strictPort",
+    "verify:dist": "node scripts/verify-resources.mjs"
+  },
+  "devDependencies": {
+    "vite": "7.3.7"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "file:vendor/mediapipe-tasks-vision-0.10.21.tgz",
+    "@popperjs/core": "file:vendor/popperjs-core-2.11.8.tgz",
+    "bootstrap": "file:vendor/bootstrap-5.3.9.tgz",
+    "iot-digital-twin-lab": "git+https://github.com/Isaaias-cloud/Digital-Twin-Lab.git#ac016cbb0bf11d48864a6a6b75040a895bf8a750",
+    "iot-motion-lab": "git+https://github.com/Isaaias-cloud/Motion-Lab.git#28d6119fa74b520fe91d19e0c8b028a476b92456",
+    "iot-vision-lab": "git+https://github.com/Isaaias-cloud/Vision-Lab.git#c89cad53019460b410177ea229f6f90961a8bcf1",
+    "iot-voice-lab": "git+https://github.com/Isaaias-cloud/IoT_Voice_Lab.git#d702ce821c5cbdbffebe6efb1d80f7710a084a59",
+    "three": "file:vendor/three-0.180.0.tgz"
+  }
+}

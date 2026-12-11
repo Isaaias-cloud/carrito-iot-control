@@ -18,6 +18,10 @@ export async function fetchWithTimeout(url, { timeoutMs = APP_CONFIG.requestTime
   }
 }
 
+function isMultipartBody(body) {
+  return typeof FormData !== 'undefined' && body instanceof FormData;
+}
+
 export class ApiError extends Error {
   constructor(message, { status = 0, details = null, cause = null } = {}) {
     super(message);
@@ -37,7 +41,8 @@ export class RestClient {
 
   async request(path, { method = 'GET', body, signal, auth = true, retryAuth = true } = {}) {
     try {
-      const headers = body === undefined
+      const multipart = isMultipartBody(body);
+      const headers = body === undefined || multipart
         ? { Accept: 'application/json' }
         : { Accept: 'application/json', 'Content-Type': 'application/json' };
       const accessToken = auth ? this.authSession?.getAccessToken() : null;
@@ -45,7 +50,7 @@ export class RestClient {
       const response = await fetchWithTimeout(`${this.baseUrl}${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined || multipart ? body : JSON.stringify(body),
         signal,
         timeoutMs: this.timeoutMs,
         mode: 'cors',
@@ -155,7 +160,7 @@ export class RestClient {
   }
 
   async executeDemo(payload) {
-    return this.request('/demos/ejecutar', {
+    return this.request(ENDPOINTS.companyDemoExecute(), {
       method: 'POST',
       body: payload,
     });

@@ -13,28 +13,31 @@ export class VehicleWebSocket {
     this.closedByUser = false;
     this.reconnectAttempt = 0;
     this.reconnectTimer = null;
+    this.connectionGeneration = 0;
   }
 
   connect() {
     this.closedByUser = false;
     this.clearReconnectTimer();
-    this.setState('connecting', 'Conectando…');
+    const generation = ++this.connectionGeneration;
+    this.setState('connecting', 'Conectando…', generation);
     try {
       const resolvedUrl = typeof this.url === 'function' ? this.url() : this.url;
       if (!resolvedUrl) throw new Error('No hay sesión válida para abrir WSS.');
       this.socket = new WebSocket(resolvedUrl);
-      this.socket.addEventListener('open', () => {
+      const socket = this.socket;
+      socket.addEventListener('open', () => {
         this.reconnectAttempt = 0;
-        this.setState('online', 'En línea');
+        this.setState('online', 'En línea', generation);
       });
-      this.socket.addEventListener('message', (event) => this.handleMessage(event.data));
-      this.socket.addEventListener('error', (event) => {
+      socket.addEventListener('message', (event) => this.handleMessage(event.data, generation));
+      socket.addEventListener('error', (event) => {
         showAlert('No se pudo conectar con el WebSocket (WSS). Se reintentará automáticamente.', 'error', { mirror: true });
         this.onError?.(event);
-        this.setState('disconnected', 'Error de conexión');
+        this.setState('disconnected', 'Error de conexión', generation);
       });
-      this.socket.addEventListener('close', (event) => {
-        this.socket = null;
+      socket.addEventListener('close', (event) => {
+        if (this.socket === socket) this.socket = null;
         if ([4401, 4403].includes(event.code)) {
           showAlert(formatWsClose(event.code), 'error');
           this.onAuthFailure?.(event.code);
@@ -42,15 +45,15 @@ export class VehicleWebSocket {
           showAlert(`Conexión WSS caída (código ${event.code}). Reintentando…`, 'error', { mirror: true });
         }
         if (this.closedByUser) {
-          this.setState('disconnected', 'Desconectado');
+          this.setState('disconnected', 'Desconectado', generation);
           return;
         }
-        this.setState('connecting', 'Reconectando…');
+        this.setState('connecting', 'Reconectando…', generation);
         this.scheduleReconnect();
       });
     } catch (error) {
       this.onError?.(error);
-      this.setState('disconnected', 'No disponible');
+      this.setState('disconnected', 'No disponible', generation);
       this.scheduleReconnect();
     }
   }
@@ -60,7 +63,7 @@ export class VehicleWebSocket {
     this.clearReconnectTimer();
     this.socket?.close();
     this.socket = null;
-    this.setState('disconnected', 'Desconectado');
+    this.setState('disconnected', 'Desconectado', this.connectionGeneration);
   }
 
   scheduleReconnect() {
@@ -78,12 +81,12 @@ export class VehicleWebSocket {
     this.reconnectTimer = null;
   }
 
-  handleMessage(data) {
+  handleMessage(data, generation = this.connectionGeneration) {
     const payload = parseJsonMessage(data);
-    this.onMessage?.(payload);
+    this.onMessage?.(payload, { generation });
   }
 
-  setState(state, detail) {
-    this.onStateChange?.({ state, detail });
+  setState(state, detail, generation = this.connectionGeneration) {
+    this.onStateChange?.({ state, detail, generation });
   }
 }

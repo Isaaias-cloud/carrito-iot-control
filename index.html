@@ -57,6 +57,15 @@
           <span class="status-pill status-pill--checking" id="status-api-pill" title="API REST">API</span>
           <span class="status-pill status-pill--unknown" id="status-rds-pill" title="Base de datos RDS">RDS</span>
         </div>
+        <div class="modality-switch" role="group" aria-label="Modalidad de control">
+          <span class="modality-switch__label">Modalidad</span>
+          <button class="modality-switch__button is-active" id="modality-manual" type="button" aria-pressed="true">Manual</button>
+          <button class="modality-switch__button" id="modality-vision" type="button" aria-pressed="false">Cámara</button>
+          <button class="modality-switch__button" id="modality-motion" type="button" aria-pressed="false">Motion</button>
+          <button class="modality-switch__button" id="modality-voice" type="button" aria-pressed="false">Voz</button>
+          <span class="modality-switch__status" id="modality-status" role="status" aria-live="polite">Control manual activo</span>
+        </div>
+        <p class="device-control-note" id="device-control-note" hidden role="status" aria-live="polite"></p>
       </header>
 
       <section class="guest-banner" id="guest-banner" data-auth-only data-guest-only hidden role="status" aria-live="polite">
@@ -107,7 +116,7 @@
       <main id="main-content" class="gamepad-shell app-view" data-view="control" tabindex="-1">
         
         <!-- Joystick Izquierdo: Chasis / Desplazamiento -->
-        <section class="joystick-zone joystick-zone--left" aria-labelledby="left-joystick-title">
+        <section class="joystick-zone joystick-zone--left" data-manual-control aria-labelledby="left-joystick-title">
           <h2 id="left-joystick-title" class="zone-title">MOVIMIENTO</h2>
           <div
             class="joystick"
@@ -131,7 +140,7 @@
 
         <!-- Panel Central: Acciones principales estilo PS4 -->
         <section class="center-zone" aria-label="Botones de acción central">
-          <div class="center-actions-grid">
+          <div class="center-actions-grid" data-manual-control>
             <button class="btn-gamepad btn-gamepad--sound" id="btn-sound" type="button" aria-label="Activar ruido o claxon">
               <span class="btn-icon" aria-hidden="true">🔊</span>
               <span class="btn-label">Ruido</span>
@@ -159,7 +168,7 @@
           </div>
 
           <!-- Control compacto de DEMO -->
-          <div class="demo-wrapper" id="demo-wrapper">
+          <div class="demo-wrapper" id="demo-wrapper" data-manual-control>
             <label for="demo-select" class="visually-hidden">Seleccionar DEMO</label>
             <select class="form-select form-select-sm demo-select" id="demo-select" disabled>
               <option value="">Cargando DEMOs...</option>
@@ -169,9 +178,10 @@
               <span class="btn-label-inline">Ejecutar</span>
             </button>
           </div>
+          <p class="control-data-status" id="demo-status" data-manual-control role="status" aria-live="polite">Cargando DEMOs…</p>
 
           <!-- Control de MOVIMIENTOS puntuales (duracion y auto-paro en backend) -->
-          <div class="demo-wrapper" id="movimiento-wrapper">
+          <div class="demo-wrapper" id="movimiento-wrapper" data-manual-control>
             <label for="movimiento-select" class="visually-hidden">Seleccionar movimiento</label>
             <select class="form-select form-select-sm demo-select" id="movimiento-select" disabled>
               <option value="">Cargando movimientos...</option>
@@ -181,16 +191,38 @@
               <span class="btn-label-inline">Ejecutar</span>
             </button>
           </div>
+          <p class="control-data-status" id="movimiento-status" data-manual-control role="status" aria-live="polite">Cargando movimientos…</p>
 
           <!-- Botón de Paro General (Centro inferior) -->
           <button class="stop-button" id="stop-button" type="button" aria-label="Solicitar detener inmediatamente">
             <span class="stop-button__icon" aria-hidden="true">■</span>
             <span class="stop-button__label">DETENER</span>
           </button>
+
+          <section class="vision-zone" id="vision-zone" hidden aria-labelledby="vision-title">
+            <div class="vision-zone__heading">
+              <div>
+                <p class="eyebrow mb-1">VISION LAB · CONTROL INTEGRADO</p>
+                <h2 class="vision-zone__title" id="vision-title">Seguimiento de manos</h2>
+              </div>
+              <span class="vision-zone__hint">No abre cámara automáticamente</span>
+            </div>
+            <div class="vision-zone__actions">
+              <button class="btn btn-sm btn-outline-info" id="vision-start-camera" type="button">Activar cámara</button>
+              <button class="btn btn-sm btn-outline-secondary" id="vision-stop-camera" type="button" disabled>Detener cámara</button>
+            </div>
+            <div class="vision-slot" id="vision-slot" aria-label="Visor de seguimiento gestual"></div>
+          </section>
+          <section class="motion-zone" id="motion-zone" hidden aria-label="Control Motion Lab">
+            <div id="motion-slot"></div>
+          </section>
+          <section class="voice-zone" id="voice-zone" hidden aria-label="Control Voice Lab">
+            <div id="voice-slot"></div>
+          </section>
         </section>
 
         <!-- Joystick Derecho: Control de Pala / Brazo -->
-        <section class="joystick-zone joystick-zone--right" aria-labelledby="right-joystick-title">
+        <section class="joystick-zone joystick-zone--right" data-manual-control aria-labelledby="right-joystick-title">
           <h2 id="right-joystick-title" class="zone-title">PALA / CÁMARA</h2>
           <div
             class="joystick"
@@ -210,6 +242,22 @@
             </div>
           </div>
           <span class="joystick-readout" id="right-direction-readout" aria-live="polite">Neutral</span>
+        </section>
+
+        <section class="digital-twin-zone" aria-labelledby="digital-twin-title">
+          <div class="digital-twin-zone__heading">
+            <div>
+              <p class="eyebrow mb-1">GEMELO DIGITAL · OBSERVADOR</p>
+              <h2 class="digital-twin-zone__title" id="digital-twin-title">Excavadora virtual</h2>
+            </div>
+            <span class="digital-twin-zone__status" id="digital-twin-status" role="status" aria-live="polite">Preparando visor…</span>
+          </div>
+          <div class="digital-twin-slot" id="digital-twin-slot" aria-label="Visor 3D de la excavadora"></div>
+          <div class="digital-twin-zone__footer">
+            <span>Solo reproduce eventos WSS del vehículo seleccionado.</span>
+            <span class="digital-twin-audio-state" id="digital-twin-audio-status" role="status" aria-live="polite">Silenciado</span>
+            <button class="btn btn-sm btn-outline-info" id="digital-twin-audio" type="button" aria-pressed="false">Activar audio virtual</button>
+          </div>
         </section>
 
       </main>

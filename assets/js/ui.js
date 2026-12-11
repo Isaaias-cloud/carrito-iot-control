@@ -17,9 +17,16 @@ export class ControlUI {
     this.rightReadout = document.getElementById('right-direction-readout');
     this.stopButton = document.getElementById('stop-button');
     this.demoSelect = document.getElementById('demo-select');
+    this.demoStatus = document.getElementById('demo-status');
     this.runDemoButton = document.getElementById('btn-run-demo');
     this.movimientoSelect = document.getElementById('movimiento-select');
+    this.movimientoStatus = document.getElementById('movimiento-status');
     this.runMovimientoButton = document.getElementById('btn-run-movimiento');
+    this.modalityManualButton = document.getElementById('modality-manual');
+    this.modalityVisionButton = document.getElementById('modality-vision');
+    this.modalityMotionButton = document.getElementById('modality-motion');
+    this.modalityVoiceButton = document.getElementById('modality-voice');
+    this.modalityStatus = document.getElementById('modality-status');
     this.actionButtons = {
       sound: document.getElementById('btn-sound'),
       speed: document.getElementById('btn-speed'),
@@ -39,8 +46,13 @@ export class ControlUI {
     this.demoMovementTimer = null;
     this.actionsDisabled = false;
     this.deviceConnected = true;
+    this.wssConnected = false;
     this.demoAvailable = false;
+    this.demoLoadState = 'loading';
+    this.movimientoAvailable = false;
+    this.movimientoLoadState = 'loading';
     this.demoExecuting = false;
+    this.controlModality = 'manual';
 
     Object.values(this.actionButtons).forEach((button) => {
       button?.setAttribute('aria-pressed', 'false');
@@ -99,7 +111,7 @@ export class ControlUI {
     });
   }
 
-  renderDemoOptions(demos) {
+  renderDemoOptions(demos, { state = 'available', message = '' } = {}) {
     if (!this.demoSelect) return 0;
 
     const options = [];
@@ -117,25 +129,41 @@ export class ControlUI {
       options.push(option);
     }
 
+    this.demoLoadState = state;
     const placeholder = document.createElement('option');
     placeholder.value = '';
     placeholder.disabled = options.length > 0;
     placeholder.selected = true;
-    placeholder.textContent = options.length > 0 ? 'Selecciona una DEMO' : 'No hay DEMOs disponibles';
+    placeholder.textContent = options.length > 0
+      ? 'Selecciona una DEMO'
+      : state === 'loading' ? 'Cargando DEMOs…'
+        : state === 'unauthorized' ? 'Sin autorización para DEMOs'
+          : state === 'error' ? 'Error al consultar DEMOs'
+            : 'No hay DEMOs disponibles';
     this.demoSelect.replaceChildren(placeholder, ...options);
     this.demoSelect.value = '';
     this.demoAvailable = options.length > 0;
-    this.demoSelect.disabled = !this.demoAvailable;
+    this.demoSelect.disabled = state !== 'available' || !this.demoAvailable;
     if (this.runDemoButton) this.runDemoButton.disabled = true;
+    if (this.demoStatus) {
+      this.demoStatus.textContent = message || (options.length > 0
+        ? `${options.length} DEMO${options.length === 1 ? '' : 's'} disponible${options.length === 1 ? '' : 's'}.`
+        : state === 'empty' ? 'No hay DEMOs almacenadas para este vehículo.'
+          : state === 'loading' ? 'Consultando demos almacenadas…'
+            : 'No se pudieron consultar las demos almacenadas.');
+      this.demoStatus.dataset.state = state;
+    }
+    this._applyEnabledState();
     return options.length;
   }
 
   setDemoSelectionReady(isReady) {
     if (!this.runDemoButton || this.demoExecuting) return;
     this.runDemoButton.disabled = !this.demoAvailable || !isReady;
+    this._applyEnabledState();
   }
 
-  renderMovimientoOptions(movimientos) {
+  renderMovimientoOptions(movimientos, { state = 'available', message = '' } = {}) {
     if (!this.movimientoSelect) return 0;
     const options = [];
     for (const item of Array.isArray(movimientos) ? movimientos : []) {
@@ -146,21 +174,38 @@ export class ControlUI {
       option.textContent = `#${id} · ${safeText(item.nombre, `Movimiento ${id}`)} (${safeText(item.duracion_ms, '?')} ms)`;
       options.push(option);
     }
+    this.movimientoLoadState = state;
     const placeholder = document.createElement('option');
     placeholder.value = '';
     placeholder.disabled = options.length > 0;
     placeholder.selected = true;
-    placeholder.textContent = options.length > 0 ? 'Selecciona un movimiento' : 'No hay movimientos';
+    placeholder.textContent = options.length > 0
+      ? 'Selecciona un movimiento'
+      : state === 'loading' ? 'Cargando movimientos…'
+        : state === 'unauthorized' ? 'Sin autorización para movimientos'
+          : state === 'error' ? 'Error al consultar movimientos'
+            : 'No hay movimientos';
     this.movimientoSelect.replaceChildren(placeholder, ...options);
     this.movimientoSelect.value = '';
-    this.movimientoSelect.disabled = options.length === 0;
+    this.movimientoAvailable = options.length > 0;
+    this.movimientoSelect.disabled = state !== 'available' || !this.movimientoAvailable;
     if (this.runMovimientoButton) this.runMovimientoButton.disabled = true;
+    if (this.movimientoStatus) {
+      this.movimientoStatus.textContent = message || (options.length > 0
+        ? `${options.length} movimiento${options.length === 1 ? '' : 's'} disponible${options.length === 1 ? '' : 's'}.`
+        : state === 'empty' ? 'No hay movimientos almacenados para este vehículo.'
+          : state === 'loading' ? 'Consultando movimientos almacenados…'
+            : 'No se pudieron consultar los movimientos almacenados.');
+      this.movimientoStatus.dataset.state = state;
+    }
+    this._applyEnabledState();
     return options.length;
   }
 
   setMovimientoSelectionReady(isReady) {
     if (!this.runMovimientoButton) return;
     this.runMovimientoButton.disabled = !isReady || !this.movimientoSelect?.value;
+    this._applyEnabledState();
   }
 
   setDemoExecuting(isExecuting, message = '') {
@@ -174,11 +219,42 @@ export class ControlUI {
     this.runDemoButton.setAttribute('aria-label', this.demoExecuting ? 'Ejecutando DEMO' : 'Ejecutar DEMO seleccionada');
     const label = this.runDemoButton.querySelector('.btn-label-inline');
     if (label) label.textContent = this.demoExecuting ? 'Ejecutando…' : 'Ejecutar';
+    this._applyEnabledState();
   }
 
   setActionButtonsDisabled(disabled) {
     this.actionsDisabled = Boolean(disabled);
-    this._applyEnabledState();
+    this._renderControlAvailability();
+  }
+
+  setControlModality(modality = 'manual') {
+    const requested = String(modality).toLowerCase();
+    const normalized = requested === 'gestos' ? 'gestos' : requested === 'motion' ? 'motion' : requested === 'voz' ? 'voz' : 'manual';
+    this.controlModality = normalized;
+    const isManual = normalized === 'manual';
+    const shell = document.getElementById('main-content');
+    shell?.setAttribute('data-modality', normalized);
+    this.modalityManualButton?.setAttribute('aria-pressed', String(isManual));
+    this.modalityVisionButton?.setAttribute('aria-pressed', String(normalized === 'gestos'));
+    this.modalityMotionButton?.setAttribute('aria-pressed', String(normalized === 'motion'));
+    this.modalityVoiceButton?.setAttribute('aria-pressed', String(normalized === 'voz'));
+    document.querySelectorAll('[data-manual-control]').forEach((element) => {
+      element.hidden = !isManual;
+    });
+    if (this.modalityStatus) this.modalityStatus.textContent = {
+      manual: 'Control manual activo',
+      gestos: 'Cámara activa · inicio bajo demanda',
+      motion: 'Motion activo · sensores bajo demanda',
+      voz: 'Voz activa · escucha bajo demanda',
+    }[normalized];
+    document.getElementById('vision-zone')?.toggleAttribute('hidden', normalized !== 'gestos');
+    document.getElementById('motion-zone')?.toggleAttribute('hidden', normalized !== 'motion');
+    document.getElementById('voice-zone')?.toggleAttribute('hidden', normalized !== 'voz');
+    [this.leftJoystick, this.rightJoystick].forEach((joystick) => {
+      joystick?.setAttribute('aria-disabled', String(!isManual));
+      joystick?.classList.toggle('is-disabled', !isManual);
+    });
+    this._renderControlAvailability();
   }
 
   /** Estado físico del ESP8266, distinto del WebSocket del navegador. */
@@ -190,19 +266,52 @@ export class ControlUI {
       detail: this.deviceConnected ? 'Dispositivo conectado' : 'Dispositivo desconectado',
     });
     if (!this.deviceConnected) this.clearDemoMovement();
+    this._renderControlAvailability();
+  }
+
+  setWssConnected(connected) {
+    this.wssConnected = Boolean(connected);
+    this.setStatus('ws', {
+      state: this.wssConnected ? 'online' : 'offline',
+      label: this.wssConnected ? 'WSS OK' : 'WSS OFF',
+      detail: this.wssConnected ? 'Canal WSS activo' : 'Canal WSS desconectado',
+    });
+    this._renderControlAvailability();
+  }
+
+  _renderControlAvailability() {
+    const note = document.getElementById('device-control-note');
+    if (note) {
+      const virtualControlAvailable = this.wssConnected && !this.actionsDisabled;
+      note.hidden = !(virtualControlAvailable && !this.deviceConnected);
+      note.textContent = 'Dispositivo físico desconectado. Control virtual disponible.';
+    }
     this._applyEnabledState();
   }
 
   _applyEnabledState() {
-    const bloqueado = this.actionsDisabled || !this.deviceConnected;
+    const controlManualBloqueado = this.actionsDisabled || !this.wssConnected || this.controlModality !== 'manual';
     Object.values(this.actionButtons).forEach((button) => {
-      if (button) button.disabled = bloqueado;
+      if (button) button.disabled = controlManualBloqueado;
     });
-    [this.runDemoButton, this.runMovimientoButton, this.demoSelect, this.movimientoSelect].forEach((control) => {
-      if (control) control.disabled = bloqueado;
-    });
-    // DETENER sigue disponible aunque el hardware esté desconectado.
-    if (this.stopButton) this.stopButton.disabled = false;
+    // Demos y movimientos compuestos mantienen el requisito físico del
+    // backend; el control manual REST/WSS no depende del ESP.
+    // Stored demos can be inspected and, when the ESP is off, reproduced by
+    // the frontend through the authorized REST -> WSS path. Physical
+    // presence therefore does not hide or disable the DEMO selector.
+    // La disponibilidad del catálogo es independiente del estado físico y
+    // de WSS. WSS solo es requisito para publicar la ejecución seleccionada.
+    const demoCatalogBlocked = this.actionsDisabled || this.demoExecuting || !this.demoAvailable;
+    if (this.demoSelect) this.demoSelect.disabled = demoCatalogBlocked;
+    if (this.runDemoButton) this.runDemoButton.disabled = demoCatalogBlocked || !this.wssConnected || !this.demoSelect?.value;
+
+    // Puntual movements preserve their original backend execution contract:
+    // the selector remains visible, but its physical execution still needs
+    // the ESP connection.
+    const movimientoBlocked = controlManualBloqueado || !this.movimientoAvailable;
+    if (this.movimientoSelect) this.movimientoSelect.disabled = movimientoBlocked;
+    if (this.runMovimientoButton) this.runMovimientoButton.disabled = movimientoBlocked || !this.deviceConnected || !this.movimientoSelect?.value;
+    if (this.stopButton) this.stopButton.disabled = this.actionsDisabled || !this.wssConnected;
   }
 
   setActionActive(action, isActive) {
@@ -264,7 +373,7 @@ export class ControlUI {
       this.buttonTimers.delete(button);
       if (!button.isConnected) return;
       delete button.dataset.state;
-      button.disabled = this.actionsDisabled;
+      button.disabled = this.actionsDisabled || !this.wssConnected || this.controlModality !== 'manual';
     }, 900);
     this.buttonTimers.set(button, timer);
   }
