@@ -16,3 +16,5 @@ Se completó únicamente el host `Proyecto_carrito/front-end`. Motion, Vision, V
 ## Validación
 
 La validación final se ejecuta con `npm ci`, `npm test`, `npm run build` y `npm run verify:dist`. También se revisan `git diff --check`, GitHub Actions, Pages y la URL pública del host.
+
+La corrección física de distribución móvil queda documentada en `docs/dt08.1-correccion-superposiciones-moviles.md`.

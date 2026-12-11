@@ -1289,6 +1289,209 @@ select:focus-visible,
   .digital-twin-toggle { padding-inline: 0.45rem; font-size: 0.62rem; }
 }
 
+/* DT08.1: en móvil el panel deja de ser un gamepad de altura fija y vuelve a
+   flujo natural. Así ningún hijo compite por la misma fracción del viewport. */
+@media (max-width: 767px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .gamepad-wrapper {
+    height: auto;
+    min-height: 100dvh;
+    max-height: none;
+    overflow: visible;
+    gap: 0.35rem;
+  }
+
+  .gamepad-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand auth"
+      "nav nav"
+      "vehicle vehicle"
+      "status status"
+      "modality modality"
+      "note note";
+    align-items: center;
+    gap: 0.25rem 0.45rem;
+    padding: 0.3rem 0.5rem;
+  }
+
+  .gamepad-header > .brand-lockup { grid-area: brand; }
+  .gamepad-header > .app-nav { grid-area: nav; }
+  .gamepad-header > .auth-summary { grid-area: auth; }
+  .gamepad-header > .vehicle-context { grid-area: vehicle; }
+  .gamepad-header > .status-strip { grid-area: status; }
+  .gamepad-header > .modality-switch { grid-area: modality; }
+  .gamepad-header > .device-control-note { grid-area: note; }
+
+  .app-nav {
+    order: initial;
+    flex-basis: auto;
+    width: 100%;
+    min-width: 0;
+    padding-top: 0;
+  }
+
+  .auth-summary {
+    min-width: 0;
+    max-width: 100%;
+    justify-content: flex-end;
+  }
+
+  .vehicle-context {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .vehicle-context select { width: 100%; max-width: none; }
+  .status-strip { min-width: 0; justify-content: flex-start; flex-wrap: wrap; }
+  .modality-switch { width: 100%; margin-left: 0; flex-basis: auto; justify-content: flex-start; overflow-x: auto; }
+
+  .gamepad-shell,
+  .gamepad-shell[data-twin-visible="false"],
+  .gamepad-shell[data-modality="gestos"],
+  .gamepad-shell[data-modality="motion"],
+  .gamepad-shell[data-modality="voz"],
+  .gamepad-shell[data-twin-visible="false"][data-modality="gestos"],
+  .gamepad-shell[data-twin-visible="false"][data-modality="motion"],
+  .gamepad-shell[data-twin-visible="false"][data-modality="voz"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    grid-auto-rows: auto;
+    align-items: stretch;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .gamepad-shell .joystick-zone,
+  .gamepad-shell[data-modality="gestos"] .joystick-zone,
+  .gamepad-shell[data-modality="motion"] .joystick-zone,
+  .gamepad-shell[data-modality="voz"] .joystick-zone {
+    grid-row: 1;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    align-self: start;
+    padding-block: 0.15rem;
+  }
+
+  .gamepad-shell .joystick-zone--left { grid-column: 1; }
+  .gamepad-shell .joystick-zone--right { grid-column: 2; }
+
+  .gamepad-shell .center-zone,
+  .gamepad-shell[data-modality="gestos"] .center-zone,
+  .gamepad-shell[data-modality="motion"] .center-zone,
+  .gamepad-shell[data-modality="voz"] .center-zone {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: visible;
+  }
+
+  .gamepad-shell .digital-twin-zone,
+  .gamepad-shell[data-modality="gestos"] .digital-twin-zone,
+  .gamepad-shell[data-modality="motion"] .digital-twin-zone,
+  .gamepad-shell[data-modality="voz"] .digital-twin-zone {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    height: clamp(260px, 52dvh, 420px);
+    min-height: 260px;
+    max-height: none;
+  }
+
+  .gamepad-shell .digital-twin-zone.is-hidden,
+  .gamepad-shell[data-modality="gestos"] .digital-twin-zone.is-hidden,
+  .gamepad-shell[data-modality="motion"] .digital-twin-zone.is-hidden,
+  .gamepad-shell[data-modality="voz"] .digital-twin-zone.is-hidden {
+    height: auto;
+    min-height: 0;
+  }
+
+  .joystick {
+    --joystick-size: clamp(112px, 42vw, 165px);
+    --knob-size: clamp(38px, 11vw, 50px);
+    width: var(--joystick-size);
+    height: var(--joystick-size);
+    aspect-ratio: 1 / 1;
+    flex: 0 0 auto;
+    max-width: 100%;
+    max-height: none;
+  }
+
+  .center-zone .stop-button {
+    position: static;
+    align-self: stretch;
+    min-height: 44px;
+    flex: 0 0 auto;
+  }
+
+  .center-zone .demo-wrapper,
+  .center-zone .control-data-status,
+  .center-zone .vision-zone,
+  .center-zone .motion-zone,
+  .center-zone .voice-zone {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .center-zone .demo-wrapper { min-height: 44px; }
+  .center-zone .demo-select,
+  .center-zone .btn-gamepad--demo { min-height: 44px; }
+
+  .digital-twin-zone__heading,
+  .digital-twin-zone__footer { flex-wrap: wrap; }
+  .digital-twin-zone__heading-actions,
+  .monitor-twin-panel__heading-actions { max-width: 100%; }
+  .digital-twin-toggle { min-height: 44px; }
+
+  .monitor-shell,
+  .admin-shell {
+    flex: 0 0 auto;
+    min-height: 100dvh;
+    overflow-y: visible;
+  }
+
+  .monitor-digital-twin-slot {
+    height: clamp(260px, 55dvh, 420px);
+    min-height: 260px;
+  }
+
+  .monitor-twin-panel.is-hidden .monitor-digital-twin-slot {
+    height: 0;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 767px) and (orientation: landscape) {
+  .gamepad-header {
+    grid-template-areas:
+      "brand auth"
+      "vehicle status"
+      "nav modality"
+      "note note";
+  }
+
+  .modality-switch { width: auto; }
+  .joystick { --joystick-size: clamp(108px, 31dvh, 155px); --knob-size: clamp(34px, 12dvh, 46px); }
+  .gamepad-shell .digital-twin-zone { height: clamp(240px, 68dvh, 400px); }
+  .monitor-digital-twin-slot { height: clamp(240px, 68dvh, 400px); min-height: 240px; }
+}
+
 /* Sesión y administración: conserva la identidad oscura de las consolas y
    añade un espacio legible para tablas y formularios en móvil. */
 .auth-summary {
