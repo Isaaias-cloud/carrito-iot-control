@@ -72,7 +72,7 @@ test('RestClient conserva FormData y deja el boundary al navegador', async () =>
   } finally { globalThis.fetch = previousFetch; }
 });
 
-test('Motion integrado no solicita sensores al montar y delega al broker único', async () => {
+test('Motion integrado no solicita sensores al montar y publica tras armado automático', async () => {
   const calls = [];
   const services = servicesFor(calls);
   const module = createMotionModule({
@@ -91,7 +91,6 @@ test('Motion integrado no solicita sensores al montar y delega al broker único'
   await module.enableSensors();
   for (let index = 0; index < 12; index += 1) module.processSample({ valid: true, at: index, orientation: { alpha: 0, beta: 0, gamma: 0, screenAngle: 0 }, vertical: { value: 0 } });
   assert.equal(module.calibrate(), true);
-  assert.equal(module.controller.setRemoteControlEnabled(true), true);
   await module.controller.requestButton(9);
   assert.equal(calls.at(-1).input.source, 'MOTION');
   assert.equal(calls.at(-1).input.code, 9);
